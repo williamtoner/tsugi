@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tsugi</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tsugi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Next train <span id="clock"></span></h1>
+  <div class="hbtns">
+    <button id="btn-settings" aria-label="Settings">⚙︎</button>
+    <button id="btn-add" class="primary" aria-label="Add route">+</button>
+  </div>
+</header>
+
+<main id="dash"></main>
+<p id="foot" class="foot"></p>
+
+<dialog id="dlg-add">
+  <form method="dialog">
+    <h2>Add a route</h2>
+    <label>Line
+      <select id="sel-line"></select>
+    </label>
+    <label>From
+      <select id="sel-from"></select>
+    </label>
+    <label>To
+      <select id="sel-to"></select>
+    </label>
+    <label class="check"><input type="checkbox" id="chk-return"> Also add the return route</label>
+    <p id="add-msg" class="msg"></p>
+    <div class="row">
+      <button value="cancel" class="ghost">Cancel</button>
+      <button id="btn-save-route" value="ok" class="primary">Save to dashboard</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-settings">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label>Tokyo Metro data key
+      <input id="inp-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste key here">
+    </label>
+    <p class="msg">Toei lines work without a key. Tokyo Metro lines need a free key from
+      <a href="https://developer.odpt.org/" target="_blank" rel="noopener">developer.odpt.org</a>
+      (sign up, then copy the “consumer key”). It is stored only on this phone.</p>
+    <p id="set-msg" class="msg"></p>
+    <div class="row">
+      <button value="cancel" class="ghost">Close</button>
+      <button id="btn-save-key" value="ok" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
