@@ -1,6 +1,6 @@
 // Keeps the app shell available underground. Network first, so updates arrive when online.
-const CACHE = 'tsugi-shell-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+const CACHE = 'tsugi-shell-v2';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'core.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'data/metro/index.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

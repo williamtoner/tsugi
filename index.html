@@ -28,20 +28,20 @@
 <dialog id="dlg-add">
   <form method="dialog">
     <h2>Add a route</h2>
-    <label>Line
-      <select id="sel-line"></select>
-    </label>
-    <label>From
-      <select id="sel-from"></select>
-    </label>
-    <label>To
-      <select id="sel-to"></select>
-    </label>
-    <label class="check"><input type="checkbox" id="chk-return"> Also add the return route</label>
+    <div class="field">
+      <span class="lab">From</span>
+      <input id="inp-from" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing, e.g. kora">
+      <div id="from-chip" class="pick" hidden></div>
+    </div>
+    <div class="field" id="to-wrap" hidden>
+      <span class="lab">To</span>
+      <input id="inp-to" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing, e.g. meg">
+    </div>
+    <ul id="sugg"></ul>
     <p id="add-msg" class="msg"></p>
+    <label class="check"><input type="checkbox" id="chk-return"> Also add the return route</label>
     <div class="row">
       <button value="cancel" class="ghost">Cancel</button>
-      <button id="btn-save-route" value="ok" class="primary">Save to dashboard</button>
     </div>
   </form>
 </dialog>
@@ -49,16 +49,16 @@
 <dialog id="dlg-settings">
   <form method="dialog">
     <h2>Settings</h2>
-    <label>Tokyo Metro data key
+    <span class="lab">Design</span>
+    <div id="themes" class="themes"></div>
+    <label class="lab">Tokyo Metro data key (optional)
       <input id="inp-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste key here">
     </label>
-    <p class="msg">Toei lines work without a key. Tokyo Metro lines need a free key from
+    <p class="msg">Without a key, Tokyo Metro lines show scheduled times from the timetable saved in the app. A free key from
       <a href="https://developer.odpt.org/" target="_blank" rel="noopener">developer.odpt.org</a>
-      (sign up, then copy the “consumer key”). It is stored only on this phone.</p>
-    <p id="set-msg" class="msg"></p>
+      adds disruption notices and keeps the timetable current. It is stored only on this phone. Toei lines are always live.</p>
     <div class="row">
-      <button value="cancel" class="ghost">Close</button>
-      <button id="btn-save-key" value="ok" class="primary">Save</button>
+      <button id="btn-save-key" value="ok" class="primary">Done</button>
     </div>
   </form>
 </dialog>

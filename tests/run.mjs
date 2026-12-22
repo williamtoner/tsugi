@@ -57,6 +57,14 @@ eq(core.prettyId('odpt.Station:Toei.Mita.NishiTakashimadaira'), 'Nishi Takashima
 eq(core.statusIsNormal('現在、１５分以上の遅延はありません。'), true, 'status normal');
 eq(core.statusIsNormal('人身事故の影響で運転を見合わせています'), false, 'status disrupted');
 
+const st = [{ en: 'Korakuen', ja: '後楽園' }, { en: 'Roppongi-itchome', ja: '六本木一丁目' }, { en: 'Roppongi', ja: '六本木' }, { en: 'Higashi-koenji', ja: '東高円寺' }, { en: 'Kokkai-gijidomae', ja: '国会議事堂前' }];
+eq(core.searchStations(st, 'kora', 5).map((s) => s.en), ['Korakuen'], 'search prefix');
+eq(core.searchStations(st, 'ko', 5).map((s) => s.en), ['Korakuen', 'Kokkai-gijidomae', 'Higashi-koenji'], 'search ranks name start before word start');
+eq(core.searchStations(st, 'roppongi i', 5).map((s) => s.en), ['Roppongi-itchome'], 'search ignores spaces and hyphens');
+eq(core.searchStations(st, 'itch', 5).map((s) => s.en), ['Roppongi-itchome'], 'search second word');
+eq(core.searchStations(st, '後楽', 5).map((s) => s.en), ['Korakuen'], 'search Japanese');
+eq([core.inkOn('#B5B5AC'), core.inkOn('#00AC9B')], ['#14161a', '#fff'], 'ink colour');
+
 function get(url) {
   return new Promise((res, rej) => https.get(url, (r) => {
     let b = ''; r.on('data', (c) => (b += c)); r.on('end', () => { try { res(JSON.parse(b)); } catch (e) { rej(e); } });

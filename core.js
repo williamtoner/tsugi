@@ -124,6 +124,7 @@ export function upcoming(opts) {
         minutes: mins, delayMin: d, due: mins + d,
         time: o['odpt:departureTime'],
         dest: (o['odpt:destinationStation'] || [])[0] || null,
+        destName: o.destName || null,
         type: o['odpt:trainType'] || null,
         train: o['odpt:train'] || null,
         last: !!o['odpt:isLast'],
@@ -161,4 +162,38 @@ export function countdownLabel(dueMinutes, now) {
   var m = Math.floor(secs / 60);
   if (m < 60) return { big: String(Math.max(m, 1)), unit: 'min' };
   return { big: Math.floor(m / 60) + 'h ' + pad(m % 60), unit: '' };
+}
+
+// ---------- station search ----------
+export function searchKey(s) {
+  return String(s || '').toLowerCase().replace(/[ōô]/g, 'o').replace(/[ūû]/g, 'u').replace(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]/g, '');
+}
+
+// items: [{ en, ja, ... }]. Matches at the start of the name rank first, then matches at the start of a word, then anywhere.
+export function searchStations(items, query, limit) {
+  var q = searchKey(query);
+  if (!q) return [];
+  var scored = [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    var en = searchKey(it.en), ja = searchKey(it.ja);
+    var score = -1;
+    if (en.indexOf(q) === 0 || ja.indexOf(q) === 0) score = 0;
+    else {
+      var words = String(it.en || '').toLowerCase().split(/[- ]/);
+      for (var w = 1; w < words.length; w++) if (searchKey(words.slice(w).join('')).indexOf(q) === 0) score = 1;
+      if (score < 0 && (en.indexOf(q) > 0 || ja.indexOf(q) > 0)) score = 2;
+    }
+    if (score >= 0) scored.push({ item: it, score: score, len: en.length });
+  }
+  scored.sort(function (a, b) { return a.score - b.score || a.len - b.len || (a.item.en < b.item.en ? -1 : 1); });
+  return scored.slice(0, limit || 8).map(function (x) { return x.item; });
+}
+
+// Text colour that stays readable on a line colour.
+export function inkOn(hex) {
+  var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+  if (!m) return '#fff';
+  var l = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
+  return l > 0.62 ? '#14161a' : '#fff';
 }
