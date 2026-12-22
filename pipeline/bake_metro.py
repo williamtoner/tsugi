@@ -68,7 +68,8 @@ _names('''浅草=Asakusa|田原町=Tawaramachi|稲荷町=Inaricho|上野=Ueno|�
 TYPES = {'普通': '', '各停': '', '各駅停車': '', '急行': 'Express', '快速': 'Rapid', '通勤快速': 'Commuter Rapid', '通勤急行': 'Commuter Express',
          '準急': 'Semi Express', '区間準急': 'Section Semi Express', '快速急行': 'Rapid Express', '通勤準急': 'Commuter Semi Express',
          '特急': 'Limited Express', '通勤特急': 'Commuter Ltd Express', 'F快速': 'F Rapid', 'F急行': 'F Express', '区間快速': 'Section Rapid',
-         '区間急行': 'Section Express', 'Fライナー': 'F Liner', 'S-TRAIN': 'S-Train', 'THライナー': 'TH Liner'}
+         '区間急行': 'Section Express', 'Fライナー': 'F Liner', 'S-TRAIN': 'S-Train', 'THライナー': 'TH Liner',
+         'Ｆライナー': 'F Liner', 'Ｓ−ＴＲＡＩＮ': 'S-Train', 'ＴＨライナー': 'TH Liner', 'メトロえのしま': 'Romancecar', 'メトロはこね': 'Romancecar', 'メトロホームウェイ': 'Romancecar', 'メトロモーニングウェイ': 'Romancecar'}
 
 
 def norm(name):
@@ -159,15 +160,18 @@ def build(key, name, name_ja, code, color, stations):
     for i, s in enumerate(stations):
         per = {}
         for cal, dw in (('wk', 0), ('hol', 2)):
-            for d, ent in page_tables(s['page'], dw):
+            page = page_tables(s['page'], dw)
+            for d, ent in page:
                 on = [idx[e[1]] for e in ent if e[1] in idx and idx[e[1]] != i]
                 up = sum(1 for x in on if x > i); down = len(on) - up
+                if up == down and len(page) > 1 and i in (0, n - 1): continue  # other line's direction on a shared page
                 if up != down: asc = up > down
                 elif i == 0: asc = True
                 elif i == n - 1: asc = False
                 else: asc = d == '2'
                 flat = []
                 for hhmm, dest, typ in ent:
+                    typ = typ.split(':')[0]  # e.g. '急行:東急線内急行' -> how it runs on the Metro section
                     if typ not in TYPES: missing.add('TYPE ' + typ)
                     label = TYPES.get(typ, typ)
                     if label not in types: types.append(label)
