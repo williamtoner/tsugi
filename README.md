@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.png" alt="Tsugi in four designs: Signage, Departure board, Paper ticket and Neon night" width="100%">
+  <img src="docs/hero.png" alt="Tsugi showing three saved routes with countdowns, and the type-to-search route picker" width="100%">
 </p>
 
 <h1 align="center">Tsugi 次</h1>
