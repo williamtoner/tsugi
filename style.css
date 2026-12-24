@@ -144,3 +144,4 @@ body[data-theme=neon] { --bg: #0b0620; --card: rgba(255,255,255,.07); --line: rg
 /* ============ Plain ============ */
 [data-theme=plain] .card { border-left: 6px solid var(--c); }
 [data-theme=plain] .big { font-size: 56px; }
+.keymsg{font-weight:600;line-height:1.5}.keymsg:empty{display:none}

@@ -299,6 +299,9 @@ function render() {
   const parts = [];
   if (navigator.onLine === false) parts.push('Offline: showing the saved timetable.');
   if (lives.length) parts.push('Live delays updated ' + Math.max(0, Math.round((Date.now() - Math.max(...lives)) / 1000)) + 's ago.');
+  if (state.routes.some((r) => r.operator === METRO && state.ready[r.id] && state.ready[r.id].live) && !state.liveAt[METRO]) {
+    parts.push('Tokyo Metro: official timetable via your key; no live train positions received.');
+  }
   if (state.routes.some((r) => state.ready[r.id] && !state.ready[r.id].live)) {
     parts.push('Tokyo Metro shows scheduled times' + (state.bakedDate ? ' (timetable saved ' + state.bakedDate + ')' : '') + '.');
   }
@@ -429,9 +432,41 @@ $('themes').addEventListener('click', (ev) => {
   store.set('theme', state.theme);
   applyTheme();
 });
+// Ask the keyed service a few direct questions and say in plain words what came back.
+async function checkKey() {
+  const el = $('key-msg'), key = $('inp-key').value.trim();
+  if (!key) { el.textContent = 'No key entered.'; return; }
+  el.textContent = 'Checking the key…';
+  const probe = async (type, params) => {
+    try {
+      const r = await fetch(KEYED_API + type + '?' + params + '&acl:consumerKey=' + encodeURIComponent(key), { cache: 'no-store' });
+      if (!r.ok) return { err: 'refused (code ' + r.status + ')' };
+      const data = await r.json();
+      return Array.isArray(data) ? { data } : { err: 'unexpected reply' };
+    } catch (e) { return { err: 'no answer (' + e.message + ')' }; }
+  };
+  const op = 'odpt:operator=' + METRO;
+  const got = await Promise.all([
+    probe('odpt:Railway', op),
+    probe('odpt:StationTimetable', 'odpt:station=odpt.Station:TokyoMetro.Namboku.Korakuen'),
+    probe('odpt:Train', op),
+    probe('odpt:TrainInformation', op)
+  ]);
+  const say = (g, ok, none) => g.err ? g.err : g.data.length ? ok(g.data) : none;
+  const lines = [
+    'Key: ' + say(got[0], (d) => 'accepted (' + d.length + ' Tokyo Metro lines)', 'accepted, but no Tokyo Metro lines came back'),
+    'Timetables: ' + say(got[1], () => 'available', 'none came back'),
+    'Live train positions: ' + say(got[2], (d) => d.length + ' trains' + (d.some((t) => t['odpt:delay'] !== undefined) ? ', with delays' : ', without delays'), 'not provided with this key, so times stay marked "scheduled"'),
+    'Disruption notices: ' + say(got[3], () => 'available', 'none came back')
+  ];
+  el.innerHTML = lines.map(esc).join('<br>');
+}
+$('btn-check-key').addEventListener('click', checkKey);
 $('btn-settings').addEventListener('click', () => {
   $('inp-key').value = state.key;
+  $('key-msg').textContent = '';
   $('dlg-settings').showModal();
+  if (state.key) checkKey();
 });
 $('btn-save-key').addEventListener('click', () => {
   const key = $('inp-key').value.trim();
